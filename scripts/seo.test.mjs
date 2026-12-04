@@ -29,3 +29,28 @@ test('browser paths resolve all pages under the GitHub Pages base', () => {
     assert.deepEqual(getPage(pathname.slice(0, -1), '/voltconnect/'), page);
   }
 });
+
+test('public inner pages have a breadcrumb in the same language with canonical URLs', () => {
+  const fixtures = [
+    {lang:'fr', kind:'about', labels:['Accueil','À Propos']},
+    {lang:'fr', kind:'services', labels:['Accueil','Services']},
+    {lang:'fr', kind:'contact', labels:['Accueil','Contact']},
+    {lang:'en', kind:'about', labels:['Home','About']},
+    {lang:'en', kind:'services', labels:['Home','Services']},
+    {lang:'en', kind:'contact', labels:['Home','Contact']}
+  ];
+  for (const {lang,kind,labels} of fixtures) {
+    const page = {lang,kind};
+    const graph = schema(page)['@graph'];
+    const breadcrumb = graph.find(node => node['@type'] === 'BreadcrumbList');
+    assert.deepEqual(graph[2].breadcrumb, {'@id':breadcrumb['@id']});
+    assert.deepEqual(breadcrumb.itemListElement.map(item => item.position), [1,2]);
+    assert.deepEqual(breadcrumb.itemListElement.map(item => item.name), labels);
+    assert.deepEqual(breadcrumb.itemListElement.map(item => item.item), [
+      canonical({lang,kind:'home'}), canonical(page)
+    ]);
+  }
+  for (const page of pages.filter(page => page.kind === 'home' || !indexable(page))) {
+    assert.ok(!schema(page)['@graph'].some(node => node['@type'] === 'BreadcrumbList'));
+  }
+});
