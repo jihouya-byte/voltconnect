@@ -1,0 +1,67 @@
+name: Déployer la branche test sur GitHub Pages
+
+on:
+  push:
+    branches: [test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PAGES_BASE_PATH: /voltconnect/
+      SEO_MODE: preview
+      VITE_WEB3FORMS_ACCESS_KEY: ${{ vars.VITE_WEB3FORMS_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:seo
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/test'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Vérifier les pages publiées
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for locale in fr en; do
+            if [[ "$locale" == fr ]]; then
+              routes=("" a-propos/ services/ contact/ politique-de-confidentialite/ mentions-legales/)
+            else
+              routes=(en/ en/about/ en/services/ en/contact/ en/privacy-policy/ en/legal-notice/)
+            fi
+            for route in "${routes[@]}"; do
+              url="${SITE_URL%/}/$route"
+              html=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 "$url")
+              grep -Fq "<html lang=\"$locale\">" <<< "$html"
+              grep -Fq '<meta name="robots" content="noindex,follow">' <<< "$html"
+            done
+          done

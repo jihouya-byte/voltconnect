@@ -1,4 +1,4 @@
-import {site,route,pages,metadata} from '../src/content.js';
+import {site,route,pages,metadata,copy} from '../src/content.js';
 
 export const indexable = page => !['privacy','legal'].includes(page.kind);
 export const canonical = page => site.url + route(page.lang,page.kind);
@@ -20,6 +20,20 @@ export function schema(page) {
   const business={ '@type':'Electrician','@id':id('business'),name:'VoltConnect',alternateName:'Volt Connect',url:home,logo:{'@type':'ImageObject',url:site.url+'/images/logo.png',width:351,height:183},telephone:site.tel,email:site.email,address:{'@type':'PostalAddress',streetAddress:'3 rue Condorcet',postalCode:'37520',addressLocality:'La Riche',addressRegion:'Centre-Val de Loire',addressCountry:'FR'},areaServed:[{'@type':'City',name:'La Riche'},{'@type':'City',name:'Tours'}] };
   const pageNode={'@type':kind==='about'?'AboutPage':kind==='contact'?'ContactPage':'WebPage','@id':canonical(page)+'#webpage',url:canonical(page),name:title,description,inLanguage:lang,isPartOf:{'@id':id('website')},about:{'@id':id('business')}};
   const graph=[website,business,pageNode];
+  if(kind!=='home' && indexable(page)) {
+    const breadcrumbId=canonical(page)+'#breadcrumb';
+    const nav=copy[lang].nav;
+    const label={about:nav[1],services:nav[2],contact:nav[3]}[kind];
+    pageNode.breadcrumb={'@id':breadcrumbId};
+    graph.push({
+      '@type':'BreadcrumbList',
+      '@id':breadcrumbId,
+      itemListElement:[
+        {'@type':'ListItem',position:1,name:nav[0],item:canonical({lang,kind:'home'})},
+        {'@type':'ListItem',position:2,name:label,item:canonical(page)}
+      ]
+    });
+  }
   if(kind==='services') {
     const labels=lang==='fr'?['Installations électriques','Installations domotiques sur mesure']:['Electrical installations','Bespoke home automation installations'];
     graph.push(...labels.map((name,i)=>({'@type':'Service','@id':canonical(page)+'#service-'+(i+1),name,serviceType:name,provider:{'@id':id('business')},areaServed:business.areaServed,url:canonical(page)})));
@@ -27,11 +41,11 @@ export function schema(page) {
   return {'@context':'https://schema.org','@graph':graph};
 }
 
-export function head(page,{preview=false}={}) {
+export function head(page,{preview=false,base='/'}={}) {
   const {title,description}=metadata(page);
   const allow=!preview&&indexable(page);
   const tags=[`<title>${escape(title)}</title>`,tag('description',description),tag('robots',allow?'index,follow,max-image-preview:large':'noindex,follow'),
-    '<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">'];
+    `<link rel="icon" href="${escape(base)}favicon.png" type="image/png" sizes="192x192">`];
   if(!preview) {
     tags.push(`<link rel="canonical" href="${escape(canonical(page))}">`);
     if(indexable(page)) tags.push(...alternates(page).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${escape(url)}">`));
