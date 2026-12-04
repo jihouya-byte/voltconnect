@@ -3,7 +3,14 @@ export const copy={fr:{nav:['Accueil','À Propos','Services','Contact'],quote:'D
 export const kinds=['home','about','services','contact','privacy','legal'];
 const slugs={fr:{home:'',about:'a-propos/',services:'services/',contact:'contact/',privacy:'politique-de-confidentialite/',legal:'mentions-legales/'},en:{home:'',about:'about/',services:'services/',contact:'contact/',privacy:'privacy-policy/',legal:'legal-notice/'}};
 export function route(lang,kind='home'){return (lang==='en'?'/en/':'/')+slugs[lang][kind]}
-export function getPage(path){const normalized=path.replace(/\/?$/,'/');return pages.find(p=>route(p.lang,p.kind)===normalized)||{lang:normalized.startsWith('/en/')?'en':'fr',kind:'home'}}
+export function getPage(path, base = '/') {
+  const withTrailingSlash = path.replace(/\/?$/, '/');
+  const normalized = withTrailingSlash.startsWith(base)
+    ? '/' + withTrailingSlash.slice(base.length)
+    : withTrailingSlash;
+  return pages.find(p => route(p.lang, p.kind) === normalized)
+    || {lang: normalized.startsWith('/en/') ? 'en' : 'fr', kind: 'home'};
+}
 export const pages=['fr','en'].flatMap(lang=>kinds.map(kind=>({lang,kind})));
 // Metadata only: keep the visible FR/EN copy unchanged.
 const seoCopy = {

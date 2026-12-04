@@ -27,11 +27,11 @@ export function schema(page) {
   return {'@context':'https://schema.org','@graph':graph};
 }
 
-export function head(page,{preview=false}={}) {
+export function head(page,{preview=false,base='/'}={}) {
   const {title,description}=metadata(page);
   const allow=!preview&&indexable(page);
   const tags=[`<title>${escape(title)}</title>`,tag('description',description),tag('robots',allow?'index,follow,max-image-preview:large':'noindex,follow'),
-    '<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">'];
+    `<link rel="icon" href="${escape(base)}favicon.png" type="image/png" sizes="192x192">`];
   if(!preview) {
     tags.push(`<link rel="canonical" href="${escape(canonical(page))}">`);
     if(indexable(page)) tags.push(...alternates(page).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${escape(url)}">`));

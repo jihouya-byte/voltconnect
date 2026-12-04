@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pages,route,metadata,site} from '../src/content.js';
+import {pages,route,metadata,site,getPage} from '../src/content.js';
 import {head,indexable,canonical,alternates,schema,sitemap,robots,renderDocument} from './seo.mjs';
 
 test('12 existing routes; 8 public URLs; no additional pages',()=>{
@@ -21,3 +21,11 @@ test('business and site schema: stable IDs, verified public contact, no reviews 
 test('sitemap only canonical public pages, reciprocal hreflang and default',()=>{const xml=sitemap();assert.equal((xml.match(/<loc>/g)||[]).length,8);for(const p of pages)assert.equal(xml.includes(`<loc>${canonical(p)}</loc>`),indexable(p));assert.equal((xml.match(/hreflang="x-default"/g)||[]).length,8);assert.match(robots(),/Sitemap: https:\/\/www\.voltconnect\.fr\/sitemap\.xml/);});
 test('preview noindex; no canonical or sitemap advertisement; not blocked in robots',()=>{for(const p of pages){const h=head(p,{preview:true});assert.match(h,/noindex,follow/);assert.doesNotMatch(h,/rel="canonical"|hreflang=|application\/ld\+json/);}assert.doesNotMatch(robots(true),/Sitemap:|Disallow: \/\s/);});
 test('template preserves exact markup, locale and literal replacement characters',()=>{const fixture='<html lang="fr"><head><!--SEO--></head><body><div id="root"><!--APP--></div></body></html>';const body='<main><h1>Price $&</h1></main>';const out=renderDocument(fixture,{lang:'en',kind:'home'},body);assert.match(out,/<html lang="en">/);assert.ok(out.includes(body));assert.doesNotMatch(out,/<!--SEO-->|<!--APP-->/);assert.throws(()=>renderDocument('',pages[0],body));});
+
+test('browser paths resolve all pages under the GitHub Pages base', () => {
+  for (const page of pages) {
+    const pathname = '/voltconnect' + route(page.lang, page.kind);
+    assert.deepEqual(getPage(pathname, '/voltconnect/'), page);
+    assert.deepEqual(getPage(pathname.slice(0, -1), '/voltconnect/'), page);
+  }
+});
