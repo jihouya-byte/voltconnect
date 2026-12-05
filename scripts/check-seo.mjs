@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {pages,route,metadata} from '../src/content.js';
+import {pages,route,metadata,site} from '../src/content.js';
 import {head,indexable,canonical,sitemap,robots,escape} from './seo.mjs';
 import {base,preview} from './build-config.mjs';
 for(const p of pages){
@@ -14,6 +14,17 @@ for(const p of pages){
   assert.ok(html.includes(head(p,{preview,base})),filename+' metadata');
   assert.ok(html.includes(`<title>${escape(metadata(p).title)}</title>`),filename+' title');
   assert.doesNotMatch(html,/<!--SEO-->|<!--APP-->/,filename+' unresolved placeholders');
+  const footer=html.match(/<footer id="footer">([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer,filename+' shared footer');
+  const footerLinks=[...footer.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(([,href])=>href);
+  for(const href of [
+    `tel:${site.tel}`,
+    `mailto:${site.email}`,
+    'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(site.address),
+    ...pages.filter(page=>page.lang===p.lang).map(page=>base+route(page.lang,page.kind).slice(1))
+  ]){
+    assert.ok(footerLinks.includes(escape(href)),filename+' missing footer link: '+href);
+  }
   // All internal HTML links must resolve to an existing static page.
   for(const m of html.matchAll(/<a\b[^>]*\bhref="(\/(?!\/)[^"#?]*)"/g)){
     const href=m[1];
