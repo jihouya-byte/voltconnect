@@ -5,10 +5,29 @@
 .footer-grid address{font-style:normal;min-width:0}
 .footer-brand{margin-bottom:6px}
 .footer-grid a,.footer-bottom a{min-height:32px;display:inline-flex;align-items:center}
-.footer-grid a:not(.footer-brand),.footer-bottom a{text-decoration:underline;text-underline-offset:.2em}
-.footer-grid a:hover,.footer-bottom a:hover{color:var(--blue)}
+.footer-grid address a,.footer-grid nav a,.footer-legal a{
+  --footer-row-color:var(--blue);
+  color:var(--ink);
+  background:color-mix(in srgb,var(--footer-row-color) 10%,var(--band));
+  border-inline-start:3px solid var(--footer-row-color);
+  border-radius:6px;
+  padding:4px 10px;
+  text-decoration:underline;
+  text-underline-offset:.2em;
+}
+.footer-grid address a[href^="tel:"],.footer-grid nav a:nth-of-type(3),.footer-legal a:last-child{
+  --footer-row-color:var(--green);
+}
+.footer-grid address a[href^="https:"],.footer-grid nav a:nth-of-type(2){
+  --footer-row-color:color-mix(in srgb,var(--blue),var(--green));
+}
+.footer-grid nav a:last-child{--footer-row-color:var(--muted)}
+.footer-grid address a:hover,.footer-grid nav a:hover,.footer-legal a:hover{
+  background:color-mix(in srgb,var(--footer-row-color) 20%,var(--band));
+}
+.footer-grid address,.footer-grid nav a,.footer-contact-link{width:100%}
 .footer-contact-link{gap:9px;min-width:0;max-width:100%}
-.footer-contact-link svg{color:var(--green);flex-shrink:0}
+.footer-contact-link svg{color:var(--footer-row-color);flex-shrink:0}
 .footer-legal{display:flex;flex-wrap:wrap;column-gap:20px;row-gap:2px}footer{border-top:1px solid var(--line);background:var(--band)}.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:.78rem}.legal{min-height:55vh}.draft-notice{margin:25px 0;color:var(--muted)}.skip{position:absolute;left:8px;top:-100px;background:var(--card);padding:12px;z-index:20}.skip:focus{top:8px}
 
 /* V3: shared layout rhythm, centered on every viewport. */
