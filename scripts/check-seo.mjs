@@ -14,6 +14,19 @@ for(const p of pages){
   assert.ok(html.includes(head(p,{preview,base})),filename+' metadata');
   assert.ok(html.includes(`<title>${escape(metadata(p).title)}</title>`),filename+' title');
   assert.doesNotMatch(html,/<!--SEO-->|<!--APP-->/,filename+' unresolved placeholders');
+  // Keep the responsive poster and localized controls in the static home page only.
+  const house=html.match(/<figure class="house"[^>]*>([\s\S]*?)<\/figure>/)?.[1];
+  assert.equal(Boolean(house),p.kind==='home',filename+' interactive house');
+  if(house){
+    const labels=p.lang==='fr' ? ['Intérieur','Extérieur','Circuits'] : ['Indoor','Outdoor','Circuits'];
+    const switches=[...house.matchAll(/role="switch" aria-checked="true"[^>]*>([\s\S]*?)<\/button>/g)];
+    assert.deepEqual(switches.map(([,text])=>text.replace(/<[^>]+>/g,'')),labels,filename+' switches');
+    assert.match(house,/<img [^>]+alt="[^"]+"[^>]+fetchPriority="high"/,filename+' poster');
+    const srcSet=house.match(/srcSet="([^"]+)"/)?.[1];
+    assert.equal(srcSet,[544,800,1440].map(w=>`${base}images/maison-${w}.webp ${w}w`).join(', '));
+    for(const size of [544,800,1440,'off']) await fs.access(`dist/images/maison-${size}.webp`);
+    assert.doesNotMatch(html,/maison-off\.webp|maison-[^"]+\.bin/,filename+' defer interactive assets');
+  }
   const footer=html.match(/<footer id="footer">([\s\S]*?)<\/footer>/)?.[1];
   assert.ok(footer,filename+' shared footer');
   const footerLinks=[...footer.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(([,href])=>href);
