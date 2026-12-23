@@ -1,0 +1,85 @@
+.emblem {
+  display: inline-block;
+  flex: none;
+  perspective: var(--depth,none);
+  line-height: 0;
+}
+.emblem-depth {
+  display: block;
+  position: relative;
+  transform-style: var(--relief,flat);
+}
+.emblem-depth img { display: block; position: relative }
+.emblem-depth::before, .emblem-depth::after, .emblem-depth svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  display: var(--effect,none);
+  mask: var(--symbol) center / contain no-repeat;
+}
+.emblem-depth::before, .emblem-depth::after { content: '' }
+.emblem-depth::before {
+  background: linear-gradient(90deg, #003065, #154310);
+  transform: translateZ(-4px);
+}
+.emblem-depth::after {
+  background: linear-gradient(112deg,transparent 37%,#ffffffcc 50%,transparent 63%) 100% / 350% 100%;
+  transform: translateZ(.5px);
+}
+.emblem-depth svg {
+  transform: translateZ(1px);
+  stroke: #edfffa;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 26 100;
+  filter: drop-shadow(0 0 4px #72efff);
+}
+@keyframes emblem-turn {
+  0%,100% { transform: none }
+  38% { transform: rotateX(-9deg) rotateY(-31deg) scale(1.07) }
+  74% { transform: rotateX(5deg) rotateY(17deg) scale(1.04) }
+}
+@keyframes emblem-shine {
+  0%,100% { opacity: 0 }
+  15%,78% { opacity: 1 }
+  to { background-position: 0% }
+}
+@keyframes emblem-bolt {
+  from { opacity: 1; stroke-dashoffset: 26 }
+  to { opacity: 1; stroke-dashoffset: -100 }
+}
+@keyframes emblem-glow {
+  0%,100% { filter: none }
+  35% { filter: drop-shadow(-2px 0 4px #008aff99) }
+  70% { filter: drop-shadow(2px 0 4px #76dd3caa) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(a:hover,a:focus-visible,.cta:hover) .emblem {
+    --depth: 240px;
+    --relief: preserve-3d;
+    --effect: block;
+    --turn: emblem-turn;
+    --glow: emblem-glow;
+    --shine: emblem-shine;
+    --bolt: emblem-bolt;
+  }
+  @media (hover:none) {
+    header .emblem {
+      --delay: 1.2s;
+      --depth: 240px;
+      --relief: preserve-3d;
+      --effect: block;
+      --turn: emblem-turn;
+      --glow: emblem-glow;
+      --shine: emblem-shine;
+      --bolt: emblem-bolt;
+    }
+  }
+  .emblem-depth { animation: var(--turn,none) 1.15s var(--delay,0s) ease-in-out }
+  .emblem-depth img { animation: var(--glow,none) 1.15s var(--delay,0s) ease-in-out }
+  .emblem-depth::before, .emblem-depth::after { animation: var(--shine,none) 1.15s var(--delay,0s) ease-in-out }
+  .emblem-depth svg { animation: var(--bolt,none) .65s calc(var(--delay,0s) + .22s) ease-in-out }
+}

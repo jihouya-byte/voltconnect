@@ -219,8 +219,8 @@
 .home .benefit-strip strong { display: inline; margin-right: .25em; font-size: 1.35em }
 .home .benefit-strip svg { color: var(--blue) }
 .home .benefit-strip div:nth-child(2) svg { color: var(--green) }
-.home .feature-card, .home .service-card { transition: transform .3s ease, box-shadow .3s ease }
-.home .feature-card:hover, .home .service-card:hover {
+.home .feature-card { transition: transform .3s ease, box-shadow .3s ease }
+.home .feature-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 15px 32px #06366814;
 }
@@ -299,5 +299,5 @@
   .home-hero .btn svg { display: none }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home .feature-card:hover, .home .service-card:hover, .home .btn:hover { transform: none }
+  .home .feature-card:hover, .home .btn:hover { transform: none }
 }
